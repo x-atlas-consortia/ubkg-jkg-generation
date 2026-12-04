@@ -1,5 +1,6 @@
 import pyarrow as pa
 import pyarrow.parquet as pq
+from decimal import Decimal
 
 class ParquetBucketWriter:
     """
@@ -34,34 +35,74 @@ class ParquetBucketWriter:
         if len(self.buffer) >= self.batch_size:
             self._flush()
 
+    def _coerce(self, value, typ):
+
+        """
+        PyArrow won't convert decimal.Decimal to double directly.
+        Convert values before building the table.
+        """
+        if isinstance(value, Decimal) and pa.types.is_floating(typ):
+            return float(value)
+        return value  # Includes None.
+
     def _flush(self):
+
+        """
+        Writes the current buffer to the Parquet file.
+        """
 
         if not self.buffer:
             return
+
+        # Coerce decimal fields to float.
+        rows = [
+            {f.name: self._coerce(r.get(f.name), f.type) for f in self.schema}
+            for r in self.buffer
+        ]
+
         try:
-            table = pa.Table.from_pylist(self.buffer, schema=self.schema)
+            # Build a PyArrow Table from the coerced rows.
+            table = pa.Table.from_pylist(rows, schema=self.schema)
+
         except (pa.ArrowTypeError, pa.ArrowInvalid) as e:
+
+            # Describe conversion error.
+
             for field in self.schema:
                 try:
                     pa.array([r.get(field.name) for r in self.buffer], type=field.type)
                 except (pa.ArrowTypeError, pa.ArrowInvalid) as fe:
+                    """
+                    Diagnostic: 
+                    Identify the failing column. 
+                    Use next and _fits to pick the first value in the column that does not fit
+                    and report this as the sample value.
+                    """
+
                     bad = next((r.get(field.name) for r in self.buffer
-                                if not self._fits(r.get(field.name), field.type)), None)
+                               if not self._fits(r.get(field.name), field.type)), None)
                     raise Exception(
                         f"{self.path}: column '{field.name}' ({field.type}) failed: {fe}; sample value: {bad!r}") from e
             raise
+
+        # Write the table to Parquet.
         self.writer.write_table(table)
         self.count += len(self.buffer)
         self.buffer.clear()
 
     def _fits(self,value, typ):
+
+        # Diagnostic function.
         try:
+            # Run PyArrow's conversion on the value to emulate a write to Parquet.
             pa.array([value], type=typ)
             return True
         except (pa.ArrowTypeError, pa.ArrowInvalid):
             return False
+
     def close(self):
 
+        # Write the remainder of the current buffer to Parquet, including footers.
         if self.writer is None:
             return
         self._flush()

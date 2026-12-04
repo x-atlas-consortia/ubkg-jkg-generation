@@ -39,11 +39,11 @@
     "owl_url": "http://purl.obolibrary.org/obo/chebi.owl.gz",
     "name": "Chemical Entities of Biological Interest",
     "description": "Chemical Entities of Biological Interest",
-    "version": "v252",
+    "version": "v257",
     "history": {
-      "download_size_mb": 63,
+      "download_size_mb": 68,
       "download_time_minutes": 2,
-      "parse_time_seconds": 180
+      "parse_time_seconds": 220
     }
   },
   "CL": {
@@ -98,9 +98,9 @@
     "owl_url": "http://purl.obolibrary.org/obo/doid.owl",
     "name": "Human Disease Ontology (DOID)",
     "description": "An ontology for describing the classification of human diseases organized by etiology.",
-    "version": "2026-JUN-30",
+    "version": "2026-OCT-29",
     "history": {
-      "download_size_mb": 278.4,
+      "download_size_mb": 29,
       "download_time_minutes": 1,
       "parse_time_seconds": 10
     }
@@ -110,9 +110,9 @@
     "owl_url": "http://edamontology.org/EDAM.owl",
     "name": "EDAM",
     "description": "Ontology of bioscientific data analysis and data management",
-    "version": "dev (1.26)",
+    "version": "EDAM_1.25-20260626T1230Z",
     "history": {
-      "download_size_mb": 3,
+      "download_size_mb": 3.4,
       "download_time_minutes": 2,
       "parse_time_seconds": 10
     }
@@ -356,7 +356,7 @@
     "description": "A structured controlled vocabulary for the annotation of experiments concerned with protein-protein interactions",
     "version": "CVversion 2.5.5",
     "history": {
-      "download_size_mb": 3,
+      "download_size_mb": 3.3,
       "download_time_minutes": 1,
       "parse_time_seconds": 10
     }
@@ -385,9 +385,9 @@
     "owl_url": "http://purl.obolibrary.org/obo/mp.owl",
     "name": "Mammalian Phenotype Ontology",
     "description": "Standard terms for annotating mammalian phenotypic data",
-    "version": "2026-MAY-19",
+    "version": "2026-OCT-19",
     "history": {
-      "download_size_mb": 103,
+      "download_size_mb": 101,
       "download_time_minutes": 1,
       "parse_time_seconds": 50
     }
@@ -442,9 +442,9 @@
     "owl_url": "http://purl.obolibrary.org/obo/obi.owl",
     "name": "Ontology for Biomedical Investigations (OBI)",
     "description": "The Ontology for Biomedical Investigations (OBI) project is developing an integrated ontology for the description of life science and clinical investigations.",
-    "version": "2026-MAY-08",
+    "version": "2026-JUL-07",
     "history": {
-      "download_size_mb": 9.9,
+      "download_size_mb": 10,
       "download_time_minutes": 1,
       "parse_time_seconds": 10
     }
@@ -466,7 +466,7 @@
     "owl_url": "https://data.bioontology.org/ontologies/ORDO/submissions/32/download?apikey=8b5b7825-538d-40e0-9e9e-5ab9274a9aeb",
     "name": "Orphanet Rare Disease Ontology (ORDO)",
     "description": "Jointly developed by Orphanet and the EBI to provide a structured vocabulary for rare diseases capturing relationships between diseases genes and other relevant features which will form a useful resource for the computational analysis of rare diseases.",
-    "version": "4.8",
+    "version": "ORDO_en_4.8",
     "history": {
       "download_size_mb": 51,
       "download_time_minutes": 1,
@@ -485,11 +485,11 @@
     "owl_url": "http://purl.obolibrary.org/obo/pato/pato-base.owl",
     "name": "Phenotype And Trait Ontology (PATO)",
     "description": "Phenotypic qualities (properties)",
-    "version": "2025-MAY-14",
+    "version": "2026-OCT-01",
     "history": {
-      "download_size_mb": 3.1,
+      "download_size_mb": 3.8,
       "download_time_minutes": 1,
-      "parse_time_seconds": 10
+      "parse_time_seconds": 19
     }
   },
   "PAZ": {
@@ -525,7 +525,7 @@
     "execute": "./translators/reactome2jkgen/reactome2jkgen.py",
     "name": "Reactome",
     "description": "Extract of pathway information from Reactome",
-    "version": "2025-DEC-02"
+    "version": "v97"
   },
   "REACTOME_VS": {
     "source_type": "simpleknowledge",
@@ -579,10 +579,10 @@
     "owl_url": "http://purl.obolibrary.org/obo/uberon/uberon-base.owl",
     "name": "Uberon",
     "description": "Uberon multi species anatomy ontology",
-    "version": "2026-JUN-19",
+    "version": "2026-NOV-05",
     "history": {
-      "download_size_mb": 57.3,
-      "download_time_minutes": 1,
+      "download_size_mb": 57.4,
+      "download_time_minutes": 2,
       "parse_time_seconds": 15
     }
   },
@@ -616,14 +616,14 @@
     "execute": "./translators/uniprotkb2jkgen/uniprotkb2jkgen.py",
     "name": "UniProtKB",
     "description": "Data from UniProtKB exported to OWLNETS format.",
-    "version": "2026-JUN-18"
+    "version": "2026-NOV-09"
   },
   "UO": {
     "source_type": "owl",
     "owl_url": "http://purl.obolibrary.org/obo/uo.owl",
     "name": "Unit Ontology (UO)",
     "description": "Metrical units for use in conjunction with PATO",
-    "version": "2026-JAN-16",
+    "version": "2026-OCT-12",
     "history": {
       "download_size_mb": 0.6,
       "download_time_minutes": 1,

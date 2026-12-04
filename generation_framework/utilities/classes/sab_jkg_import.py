@@ -55,7 +55,7 @@ class Sabjkgimport:
         self.ingest_overwrite = cfg.get_value(section='jkg_json', key='ingest_overwrite').lower() == 'true'
 
         # Initialize lists of output objects.
-        self._initialize_lists()
+        #self._initialize_lists()
 
         # Load the JKGEN edge and node files for the new SAB.
         self._load_jkgen()
