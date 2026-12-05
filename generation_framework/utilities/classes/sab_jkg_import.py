@@ -13,7 +13,9 @@ import os
 import ast
 import gc
 import pandas as pd
+from pandas.core.computation.ops import isnumeric
 from tqdm import tqdm
+from decimal import Decimal, InvalidOperation
 
 # logging object
 from .ubkg_logging import ubkgLogging
@@ -1162,6 +1164,22 @@ class Sabjkgimport:
         else:
             return float(value)
 
+    def _is_a_number_or_numeric_string(self,value):
+
+        if isinstance(value, bool):
+            return False
+
+        if isinstance(value, (int, float, Decimal)):
+            return True
+
+        if isinstance(value, str):
+            try:
+                return Decimal(value).is_finite()
+            except InvalidOperation:
+                return False
+
+        return False
+
     def _build_coderel_row(self,tty:str, row:tuple[Any, ...]):
         """
         Builds a single CODE rel dict from an itertuples() row (namedtuple),
@@ -1207,12 +1225,12 @@ class Sabjkgimport:
             raise Exception(f"Unexpected field(s) in row for tty={tty}: {sorted(unexpected)}")
 
         # Optional attribute-related fields
-        has_evidence_class = "evidence_class" in row_fields
-        has_value = "value" in row_fields
-        has_valuestr = False
-        has_lowerbound = "lowerbound" in row_fields
-        has_upperbound = "upperbound" in row_fields
-        has_unit = "unit" in row_fields
+        has_evidence_class = self._optional_string(getattr(row, "evidence_class", None)) != ""
+        has_value = self._optional_string(getattr(row, "value", None)) != ""
+        has_valuestr = self._optional_string(getattr(row, "valuestr", None)) != ""
+        has_lowerbound = self._optional_string(getattr(row, "lowerbound", None)) != ""
+        has_upperbound = self._optional_string(getattr(row, "upperbound", None)) != ""
+        has_unit = self._optional_string(getattr(row, "unit", None)) != '"'
 
         if tty == "PT":
             """
@@ -1220,33 +1238,50 @@ class Sabjkgimport:
             Based on the current set of SABs,
             1. evidence_class can be a numeric value.
             2. evidence_class can be a string value.
-            3. There is no column named "evidence_class" in the row, but there is a "value" column. The value 
-               can be either numeric or a string.
+            3. There is no column named "evidence_class" in the row, but there is a "value" column, anc the value 
+               can be
+               a. numeric 
+               b. string
+               c. None
             """
-
-            evidence_class = self._optional_string(getattr(row, "evidence_class", None))
-            value = self._optional_string(getattr(row, "value", None))
-            valuestr = self._optional_string(getattr(row, "valuestr", None))
 
             if has_evidence_class:
                 # Map the value of evidence_class to either value or valuestr based on type.
-                if isinstance(evidence_class, str):
-                    valuestr = evidence_class
-                    has_valuestr = True
-                else:
+                evidence_class = row.get("evidence_class")
+
+                if self._is_a_number_or_numeric_string(value=evidence_class):
                     value = evidence_class
                     valuestr = str(value)
                     has_valuestr = True
+                else:
+                    valuestr = evidence_class
+                    has_valuestr = True
+                    value = None
+                    has_value = False
             else:
-                # If there is no evidence_class, but a value, indicate that there is an evidence_class and map the value.
+                # If there is no evidence_class, check for a value.
+                # Use case: STRING - empty value column
+                value = self._optional_string(getattr(row, "value", None))
+                #valuestr = self._optional_string(getattr(row, "valuestr", None))
                 if has_value:
-                    has_evidence_class = True
-                    if isinstance(value, str):
-                        valuestr = value
-                        has_valuestr = True
-                    else:
+                    if self._is_a_number_or_numeric_string(value=value):
                         valuestr = str(value)
                         has_valuestr = True
+                        if isinstance(value, int):
+                            value = int(value)
+                            has_value=True
+                        else:
+                            value = float(value)
+                            has_value = True
+
+                    else:
+                        valuestr = value
+                        has_valuestr = True
+                        value = None
+                        has_value = False
+                else:
+                    valuestr = None
+                    has_valuestr = False
 
             return {
                 "label": "CODE",
@@ -1261,7 +1296,7 @@ class Sabjkgimport:
                 # so downstream Parquet/Arrow typing is consistent (nullable column).
                 "properties_attribute": "evidence_class" if has_evidence_class else "",
                 "properties_valuestr": valuestr if has_valuestr else "",
-                "properties_value": value,
+                "properties_value": value if has_value else None,
                 #"properties_valuestr": self._optional_string(getattr(row, "value", None)) if has_value else "",
                 #"properties_value": self._nullable_float(getattr(row, "value", None)) if has_value else None,
                 "properties_lowerbound": self._nullable_float(getattr(row, "lowerbound", None) if has_lowerbound else None),
@@ -2033,14 +2068,44 @@ class Sabjkgimport:
         if unexpected:
             raise Exception(f"Unexpected field(s) in edge row: {sorted(unexpected)}")
 
-        has_evidence_class = "evidence_class" in row_columns
-        has_value = "value" in row_columns
-        has_lowerbound = "lowerbound" in row_columns
-        has_upperbound = "upperbound" in row_columns
-        has_unit = "unit" in row_columns
+        has_evidence_class = self._optional_string(getattr(row, "evidence_class", None)) != ""
+        has_value = self._optional_string(getattr(row, "value_x", None)) != ""
+        has_lowerbound = self._optional_string(getattr(row, "lowerbound", None)) != ""
+        has_upperbound = self._optional_string(getattr(row, "upperbound", None)) != ""
+        has_unit = self._optional_string(getattr(row, "unit", None)) != ""
+        value = row.get("value_x")
 
-        value = row.get("value") if has_value else None
+        if has_evidence_class:
+            evidence_class = row.get("evidence_class")
 
+            if self._is_a_number_or_numeric_string(value=evidence_class):
+                value = evidence_class
+                valuestr = str(evidence_class)
+                has_value = True
+                has_valuestr = True
+            else:
+                value = None
+                has_value = False
+                valuestr = evidence_class
+                has_valuestr = True
+        else:
+            if has_value:
+                if self._is_a_number_or_numeric_string(value=value):
+                    valuestr = str(value)
+                    has_valuestr = True
+                    if isinstance(value, int):
+                        value = int(value)
+                        has_value = True
+                    else:
+                        value = float(value)
+                        has_value = True
+                else:
+                    valuestr = value
+                    has_valuestr = True
+                    value = None
+            else:
+                valuestr = ""
+                has_valuestr = False
 
         return {
             "label": row["predicate"],
@@ -2049,12 +2114,12 @@ class Sabjkgimport:
             "properties_sab": sab,
             # Optional attribute columns: null when absent rather than omitted,
             # for a consistent/nullable schema.
-            "properties_attribute": "evidence_class" if has_evidence_class else "",
-            "properties_valuestr": str(getattr(row, "evidence_class", None)) if has_evidence_class is not None else "",
-            "properties_value": self._nullable_float(getattr(row, "value", None)) if has_value else None,
-            "properties_lowerbound": self._nullable_float(getattr(row, "lowerbound", None)) if has_lowerbound and getattr(row, "lowerbound", None) is not None else None,
-            "properties_upperbound": self._nullable_float(getattr(row, "upperbound", None)) if has_upperbound and getattr(row, "upperbound", None) is not None else None,
-            "properties_unit": str(getattr(row, "unit", None)) if has_unit and row["unit"] is not None else "",
+            "properties_attribute": "evidence_class",# if has_evidence_class else "",
+            "properties_valuestr": valuestr if has_valuestr else "",
+            "properties_value": value if has_value else None,
+            "properties_lowerbound": self._nullable_float(getattr(row, "lowerbound", None)) if has_lowerbound else None,
+            "properties_upperbound": self._nullable_float(getattr(row, "upperbound", None)) if has_upperbound  else None,
+            "properties_unit": str(getattr(row, "unit", None)) if has_unit else "",
         }
 
     def _build_new_non_coderels(self) -> list[dict]:

@@ -65,16 +65,16 @@ SABs that are part of the Data Distillery context partially define optional rela
 * Some edge files with _evidence_class_ columns contain no values.
 * Some SABs include _value_, _lowerbound_, or _unit_ columns, but no _evidence_class_ column. This corresponds to an undefined relationship attribute.
 
-| SAB       | evidence_class in edge? | evidence_class in node? | value in edge?     | value in node? | Example            | attribute assignment | attribute      |
-|-----------|-------------------------|:------------------------|--------------------|:---------------|:-------------------|:---------------------|:---------------|
-| CLINGEN   | yes                     | no                      | categorical string | none           | Likely_pathogenic  | rel                  | evidence_class |
-| STRING    | yes                     | no                      | integer            | none           | 456                | rel                  | evidence_class |
-| GTEXCOEXP | yes                     | no                      | integer            | none           | 6                  | rel                  | evidence_class |
-| IDGP      | yes                     | no                      | categorical string | none           | lc50               | rel                  | evidence_class |
-| LINCS     | yes                     | no                      | float              | none           | 0.00375706         | rel                  | evidence_class |
-| MOTRPAC   | no                      | no                      | no                 | float          | 0.0463164499754571 | coderel              | undefined      |
-| HMAZ      | yes                     | no                      | categorical string | none           | l2                 | rel                  | evidence_class |
-| OTG       | yes                     | no                      | numeric            | none           | 2.00E-12           | rel                  | evidence_class |
+| SAB       | evidence_class in edge? | evidence_class in node? | value in edge?     | value in node? | Example            | attribute assignment | attribute          |
+|-----------|-------------------------|:------------------------|--------------------|:---------------|:-------------------|:---------------------|:-------------------|
+| CLINGEN   | yes                     | no                      | categorical string | none           | Likely_pathogenic  | rel                  | evidence_class     |
+| STRING    | yes                     | no                      | integer            | none           | 456                | rel                  | evidence_class     |
+| GTEXCOEXP | yes                     | no                      | integer            | none           | 6                  | rel                  | evidence_class     |
+| IDGP      | yes                     | no                      | categorical string | none           | lc50               | rel                  | evidence_class     |
+| LINCS     | yes                     | no                      | float              | none           | 0.00375706         | rel                  | evidence_class     |
+| MOTRPAC   | no                      | no                      | no                 | float          | 0.0463164499754571 | coderel              | **evinence_class** |
+| HMAZ      | yes                     | no                      | categorical string | none           | l2                 | rel                  | evidence_class     |
+| OTG       | yes                     | no                      | numeric            | none           | 2.00E-12           | rel                  | evidence_class     |
 
 # New attributes
 The current ETL only recognizes the "evidence_class" attribute identifier. 
