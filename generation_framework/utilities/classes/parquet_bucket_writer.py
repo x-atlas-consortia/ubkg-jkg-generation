@@ -41,8 +41,11 @@ class ParquetBucketWriter:
         PyArrow won't convert decimal.Decimal to double directly.
         Convert values before building the table.
         """
-        if isinstance(value, Decimal) and pa.types.is_floating(typ):
-            return float(value)
+        if pa.types.is_floating(typ):
+            if value == "":
+                return None
+            if isinstance(value, Decimal):  # Still checks for Decimal
+                return float(value)
         return value  # Includes None.
 
     def _flush(self):

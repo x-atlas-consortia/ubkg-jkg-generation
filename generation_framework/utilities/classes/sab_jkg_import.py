@@ -1209,11 +1209,45 @@ class Sabjkgimport:
         # Optional attribute-related fields
         has_evidence_class = "evidence_class" in row_fields
         has_value = "value" in row_fields
+        has_valuestr = False
         has_lowerbound = "lowerbound" in row_fields
         has_upperbound = "upperbound" in row_fields
         has_unit = "unit" in row_fields
 
         if tty == "PT":
+            """
+            Get value and  valuestr.
+            Based on the current set of SABs,
+            1. evidence_class can be a numeric value.
+            2. evidence_class can be a string value.
+            3. There is no column named "evidence_class" in the row, but there is a "value" column. The value 
+               can be either numeric or a string.
+            """
+
+            evidence_class = self._optional_string(getattr(row, "evidence_class", None))
+            value = self._optional_string(getattr(row, "value", None))
+            valuestr = self._optional_string(getattr(row, "valuestr", None))
+
+            if has_evidence_class:
+                # Map the value of evidence_class to either value or valuestr based on type.
+                if isinstance(evidence_class, str):
+                    valuestr = evidence_class
+                    has_valuestr = True
+                else:
+                    value = evidence_class
+                    valuestr = str(value)
+                    has_valuestr = True
+            else:
+                # If there is no evidence_class, but a value, indicate that there is an evidence_class and map the value.
+                if has_value:
+                    has_evidence_class = True
+                    if isinstance(value, str):
+                        valuestr = value
+                        has_valuestr = True
+                    else:
+                        valuestr = str(value)
+                        has_valuestr = True
+
             return {
                 "label": "CODE",
                 #"start_id": row.cui,
@@ -1226,8 +1260,10 @@ class Sabjkgimport:
                 # Optional keys: null/None when not present, rather than empty string,
                 # so downstream Parquet/Arrow typing is consistent (nullable column).
                 "properties_attribute": "evidence_class" if has_evidence_class else "",
-                "properties_valuestr": self._optional_string(getattr(row, "value", None)) if has_value else "",
-                "properties_value": self._nullable_float(getattr(row, "value", None)) if has_value else None,
+                "properties_valuestr": valuestr if has_valuestr else "",
+                "properties_value": value,
+                #"properties_valuestr": self._optional_string(getattr(row, "value", None)) if has_value else "",
+                #"properties_value": self._nullable_float(getattr(row, "value", None)) if has_value else None,
                 "properties_lowerbound": self._nullable_float(getattr(row, "lowerbound", None) if has_lowerbound else None),
                 "properties_upperbound": self._nullable_float(getattr(row, "upperbound", None) if has_upperbound else None),
                 "properties_unit": self._optional_string(getattr(row, "unit", None) if has_unit else "")
