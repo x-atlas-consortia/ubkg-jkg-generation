@@ -290,7 +290,9 @@ script and the execution time. For example, _mprofile_jkgen2jkg_20260515_094307.
 the memory profiler's data file for an execution of **jkgen2jkg** on May 5, 2026 at 09:43:307.
 
 Following is an example of the graphical output of profiling.
-![example memory profile.png](docs/example memory profile.png)
+
+<img src="/docs/example%20memory%20profile.png">
+
 ### PID errors
 
 The **jkgen2jkg** Shell script calls the memory profiler via CLI. The alternative offered by memprof is to import 
