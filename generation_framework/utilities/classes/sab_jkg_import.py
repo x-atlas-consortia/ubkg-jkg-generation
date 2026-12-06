@@ -2061,6 +2061,8 @@ class Sabjkgimport:
             "upperbound_y",
             "value_x",
             "value_y",
+            "node_namespace_x",
+            "node_namespace_y"
         }
         row_columns = set(row.index)
 
