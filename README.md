@@ -256,9 +256,9 @@ measures including:
 1. explicit unloading and garbage collection
 2. temporary files
 
-## jkgen2jkg.sh: ijson streaming; pandas; and domain parquet files
+## jkgen2jkg.sh: ijson streaming; pandas; and domain Parquet files
 To minimize memory requirements, the **jkgen2jkg.sh** script uses the **ijson** package to stream the entire JKG JSON
-file, distributing each node or rel object into lists by object domain:
+file, distributing each node or rel object into Parquet files by object domain:
 * nodes 
    * Source 
    * Node_Label 
@@ -269,14 +269,11 @@ file, distributing each node or rel object into lists by object domain:
    * non-CODE rels
    * CODE rels
 
-For each domain, the script then 
-* builds a "flattened" Pandas DataFrame from the domain list, pivoting the nested keys of objects into columns
-* exports the flattened DataFrame to a file in parquet format
-* unloads the DataFrame and list from memory
-
 When the script needs to work with a set of node or rel objects, it reads the corresponding 
-parquet file into a Pandas DataFrame. The script explicitly unloads the DataFrame from memory after 
+Parquet file into a Pandas DataFrame. The script explicitly unloads the DataFrame from memory after 
 the DataFrame is no longer needed.
+
+![parquet.png](docs/parquet.png)
 
 ## Memory profiling
 The Bash scripts wrap their execution of their corresponding Python scripts with the
@@ -292,6 +289,8 @@ The files for a particular execution are stamped with the name of the
 script and the execution time. For example, _mprofile_jkgen2jkg_20260515_094307.dat_ corresponds to 
 the memory profiler's data file for an execution of **jkgen2jkg** on May 5, 2026 at 09:43:307.
 
+Following is an example of the graphical output of profiling.
+![example memory profile.png](docs/example memory profile.png)
 ### PID errors
 
 The **jkgen2jkg** Shell script calls the memory profiler via CLI. The alternative offered by memprof is to import 
