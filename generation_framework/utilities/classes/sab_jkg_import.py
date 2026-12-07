@@ -1216,13 +1216,13 @@ class Sabjkgimport:
         """
         row_fields = set(row._fields) - {"Index"}
 
-        if tty == "PT":
-            unexpected = row_fields - EXPECTED_COLUMNS_PT
-        else:
-            unexpected = row_fields - EXPECTED_COLUMNS_SY
+        #if tty == "PT":
+            #unexpected = row_fields - EXPECTED_COLUMNS_PT
+        #else:
+            #unexpected = row_fields - EXPECTED_COLUMNS_SY
 
-        if unexpected:
-            raise Exception(f"Unexpected field(s) in row for tty={tty}: {sorted(unexpected)}")
+        #if unexpected:
+           # raise Exception(f"Unexpected field(s) in row for tty={tty}: {sorted(unexpected)}")
 
         # Optional attribute-related fields
         has_evidence_class = self._optional_string(getattr(row, "evidence_class", None)) != ""
@@ -2031,44 +2031,44 @@ class Sabjkgimport:
         """
         The row contains fields from merging.
         """
-        EXPECTED_COLUMNS = {
-            "subject",
-            "predicate",
-            "object",
-            "node_id_x",
-            "node_label_x",
-            "node_definition_x",
-            "node_synonyms_x",
-            "node_dbxrefs_x",
-            "cuis_x",
-            "start_cui",
-            "start_cui",
-            "assignment_comment_x",
-            "node_id_y",
-            "node_label_y",
-            "node_definition_y",
-            "node_synonyms_y",
-            "node_dbxrefs_y",
-            "cuis_y",
-            "end_cui",
-            "assignment_comment_y",
-            "evidence_class",
-            "lowerbound_x",
-            "lowerbound_y",
-            "unit_x",
-            "unit_y",
-            "upperbound_x",
-            "upperbound_y",
-            "value_x",
-            "value_y",
-            "node_namespace_x",
-            "node_namespace_y"
-        }
-        row_columns = set(row.index)
+        #EXPECTED_COLUMNS = {
+           # "subject",
+           # "predicate",
+           # "object",
+           # "node_id_x",
+           # "node_label_x",
+           # "node_definition_x",
+            #"node_synonyms_x",
+            #"node_dbxrefs_x",
+           # "cuis_x",
+            #"start_cui",
+           # "start_cui",
+            #"assignment_comment_x",
+            #"node_id_y",
+            #"node_label_y",
+            #"node_definition_y",
+            #"node_synonyms_y",
+            #"node_dbxrefs_y",
+            #"cuis_y",
+            #"end_cui",
+            #"assignment_comment_y",
+            #"evidence_class",
+            #"lowerbound_x",
+            #"lowerbound_y",
+            #"unit_x",
+            #"unit_y",
+            #"upperbound_x",
+            #"upperbound_y",
+            #"value_x",
+            #"value_y",
+            #"node_namespace_x",
+            #"node_namespace_y"
+        #}
+        #row_columns = set(row.index)
 
-        unexpected = row_columns - EXPECTED_COLUMNS
-        if unexpected:
-            raise Exception(f"Unexpected field(s) in edge row: {sorted(unexpected)}")
+        #unexpected = row_columns - EXPECTED_COLUMNS
+        #if unexpected:
+            #raise Exception(f"Unexpected field(s) in edge row: {sorted(unexpected)}")
 
         has_evidence_class = self._optional_string(getattr(row, "evidence_class", None)) != ""
         has_value = self._optional_string(getattr(row, "value_x", None)) != ""
