@@ -693,7 +693,12 @@ class Sabjkgimport:
         self.jkgjson.concept_nodes = self.jkgjson.load_dataframe(filename='concept_nodes')
         count_existing_concepts = len(self.jkgjson.concept_nodes)
 
-        # Update pref_terms for existing concepts that were minted in a previous import.
+        """
+        Update the pref_term for an existing concept that was minted in a previous import, if the 
+        SAB of the import is not the same as the node_id.
+        """
+
+        columns_to_keep = self.jkgjson.concept_nodes.columns.tolist()
         self.jkgjson.concept_nodes = self.jkgjson.concept_nodes.merge(self.jkgen.nodes,
                                                                       how='left',
                                                                       left_on='properties_id',
@@ -702,6 +707,7 @@ class Sabjkgimport:
         mask = self.jkgjson.concept_nodes["properties_sab"] != self.jkgjson.concept_nodes["node_id"].str.split(":", n=1).str[0]
 
         self.jkgjson.concept_nodes.loc[mask, "properties_pref_term"] = self.jkgjson.concept_nodes.loc[mask, "node_label"]
+        self.jkgjson.concept_nodes = self.jkgjson.concept_nodes.loc[:, columns_to_keep]
 
         # Convert the DataFrame of flattened original concept nodes to a list of unflattened (nested) objects.
         list_unflat_concepts = self._convert_flat_dataframe_to_unflat_list_generator(df_flat=self.jkgjson.concept_nodes,
