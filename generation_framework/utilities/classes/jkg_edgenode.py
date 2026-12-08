@@ -67,7 +67,6 @@ class Jkgedgenode:
         df_missing_subject_nodes = self.edges[
             ~self.edges['subject'].isin(self.nodes['node_id'])]
 
-
         if not df_missing_subject_nodes.empty:
             df_missing_subject_nodes = df_missing_subject_nodes[['subject']].rename(columns={'subject': 'node_id'})
 

@@ -311,6 +311,11 @@ class Sabjkgimport:
         """
         self._get_preferred_cui()
 
+        """
+    
+        
+        """
+
         # Write the results of the algorithm in the JKGEN directory.
         cuifile = os.path.join(self.sab_jkg_dir, 'node_concept_assignments.tsv')
         self.jkgen.nodes.to_csv(cuifile, sep='\t',index=False)
@@ -695,7 +700,7 @@ class Sabjkgimport:
 
         """
         Update the pref_term for an existing concept that was minted in a previous import, if the 
-        SAB of the import is not the same as the node_id.
+        SAB of the import is not the same as the SAB of the node_id.
         """
 
         columns_to_keep = self.jkgjson.concept_nodes.columns.tolist()
@@ -704,10 +709,12 @@ class Sabjkgimport:
                                                                       left_on='properties_id',
                                                                       right_on='node_id')
 
-        mask = self.jkgjson.concept_nodes["properties_sab"] != self.jkgjson.concept_nodes["node_id"].str.split(":", n=1).str[0]
-
+        mask = self.jkgjson.concept_nodes["properties_id"].str.split(":", n=1).str[0] == self.jkgjson.concept_nodes["node_id"].str.split(":", n=1).str[0]
         self.jkgjson.concept_nodes.loc[mask, "properties_pref_term"] = self.jkgjson.concept_nodes.loc[mask, "node_label"]
+        debug = os.path.join(self.sab_jkg_dir, 'debug.csv')
+        self.jkgjson.concept_nodes.to_csv(debug, index=False)
         self.jkgjson.concept_nodes = self.jkgjson.concept_nodes.loc[:, columns_to_keep]
+
 
         # Convert the DataFrame of flattened original concept nodes to a list of unflattened (nested) objects.
         list_unflat_concepts = self._convert_flat_dataframe_to_unflat_list_generator(df_flat=self.jkgjson.concept_nodes,
@@ -795,6 +802,7 @@ class Sabjkgimport:
 
         # 4. Any UMLS CUIs will be for problematic concepts--e.g., obsolete.
         df_new = df_new[~df_new['cui'].str.startswith('UMLS:')]
+
 
         #5. Drop duplicate pref_terms.
         df_new = df_new.drop_duplicates(subset='cui', keep='first')
@@ -1749,6 +1757,8 @@ class Sabjkgimport:
 
             # Map nodes in node file to CUIs.
             df_nodes_with_cuis = self.jkgen.nodes.merge(df_node_cui, how='inner', on='node_id')
+            debug = os.path.join(self.sab_jkg_dir,'df_nodes_with_cuis.csv')
+            df_nodes_with_cuis.to_csv(debug, index=False)
 
             node_cui_map = (
                 df_nodes_with_cuis.groupby('node_id')['cui']
