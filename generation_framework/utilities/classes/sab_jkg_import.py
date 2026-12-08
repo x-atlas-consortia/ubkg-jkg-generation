@@ -711,8 +711,7 @@ class Sabjkgimport:
 
         mask = self.jkgjson.concept_nodes["properties_id"].str.split(":", n=1).str[0] == self.jkgjson.concept_nodes["node_id"].str.split(":", n=1).str[0]
         self.jkgjson.concept_nodes.loc[mask, "properties_pref_term"] = self.jkgjson.concept_nodes.loc[mask, "node_label"]
-        debug = os.path.join(self.sab_jkg_dir, 'debug.csv')
-        self.jkgjson.concept_nodes.to_csv(debug, index=False)
+
         self.jkgjson.concept_nodes = self.jkgjson.concept_nodes.loc[:, columns_to_keep]
 
 
@@ -1757,8 +1756,7 @@ class Sabjkgimport:
 
             # Map nodes in node file to CUIs.
             df_nodes_with_cuis = self.jkgen.nodes.merge(df_node_cui, how='inner', on='node_id')
-            debug = os.path.join(self.sab_jkg_dir,'df_nodes_with_cuis.csv')
-            df_nodes_with_cuis.to_csv(debug, index=False)
+
 
             node_cui_map = (
                 df_nodes_with_cuis.groupby('node_id')['cui']
