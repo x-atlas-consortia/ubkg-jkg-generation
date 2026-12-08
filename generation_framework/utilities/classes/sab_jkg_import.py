@@ -13,6 +13,7 @@ import os
 import ast
 import gc
 import pandas as pd
+import numpy as np
 from pandas.core.computation.ops import isnumeric
 from tqdm import tqdm
 from decimal import Decimal, InvalidOperation
@@ -691,6 +692,16 @@ class Sabjkgimport:
         #Load the DataFrame of existing concepts from the JKG JSON.
         self.jkgjson.concept_nodes = self.jkgjson.load_dataframe(filename='concept_nodes')
         count_existing_concepts = len(self.jkgjson.concept_nodes)
+
+        # Update pref_terms for existing concepts that were minted in a previous import.
+        self.jkgjson.concept_nodes = self.jkgjson.concept_nodes.merge(self.jkgen.nodes,
+                                                                      how='left',
+                                                                      left_on='properties_id',
+                                                                      right_on='node_id')
+
+        mask = self.jkgjson.concept_nodes["properties_sab"] != self.jkgjson.concept_nodes["node_id"].str.split(":", n=1).str[0]
+
+        self.jkgjson.concept_nodes.loc[mask, "properties_pref_term"] = self.jkgjson.concept_nodes.loc[mask, "node_label"]
 
         # Convert the DataFrame of flattened original concept nodes to a list of unflattened (nested) objects.
         list_unflat_concepts = self._convert_flat_dataframe_to_unflat_list_generator(df_flat=self.jkgjson.concept_nodes,
