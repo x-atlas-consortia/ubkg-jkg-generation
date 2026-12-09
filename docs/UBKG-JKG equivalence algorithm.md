@@ -109,3 +109,10 @@ The rank order is:
 | 4    | minted CUI               | new CUI explicitly for the node                   |                                                      |
 
 The assertion predicates in the JKGEN edge file are associated only with the "assigned concept" for a node identifier. Note that a node's identifier can actually be a UMLS CUI.
+
+# Missing nodes
+The edge files of some sources identify as objects of predicates nodes that are not defined in the nodes file.
+These nodes are usually, but not always, ones that are defined in the JKG JSON at the time of import.
+
+The ETL considers these as **missing nodes** and adds them to the nodes in the node file.
+Because the nodes lack information such as cross-references, missing nodes will often result in spurious concept assignments.
