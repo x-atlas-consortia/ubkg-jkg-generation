@@ -112,7 +112,9 @@ The assertion predicates in the JKGEN edge file are associated only with the "as
 
 # Missing nodes
 The edge files of some sources identify as objects of predicates nodes that are not defined in the nodes file.
-These nodes are usually, but not always, ones that are defined in the JKG JSON at the time of import.
+These nodes may be defined in the JKG JSON at the time of import.
 
-The ETL considers these as **missing nodes** and adds them to the nodes in the node file.
-Because the nodes lack information such as cross-references, missing nodes will often result in spurious concept assignments.
+If a subject or object node is referenced in the edge file, but not in the node file,  the ETL considers the node to be a **missing nodes** and adds it to the nodes in the node file.
+Because a missing node will lack information such as cross-references, the ETL will likely mint a new concept for the node, even
+though the node may correspond to a code that already has a concept in JKG JSON. The concept for the missing node would have a
+pref_term that corresponds to the node code. 
